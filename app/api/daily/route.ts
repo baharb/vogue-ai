@@ -48,6 +48,7 @@ Return ONLY a raw JSON object. No markdown. All strings on one line.
 {
   "title": "3-6 word name of the look",
   "pieces": ["4-5 short items: top, bottom or dress, layer, shoes, one accessory"],
+  "colors": ["#hex colour of each piece, same order as pieces"],
   "why": "one sentence: why it works for today's weather and their style",
   "tip": "one short styling trick"
 }`
@@ -71,7 +72,8 @@ Return ONLY a raw JSON object. No markdown. All strings on one line.
       console.error('Daily JSON parse failed:', text.slice(0, 400))
       return NextResponse.json({ error: 'Could not read AI response' }, { status: 500, headers: HEADERS })
     }
-    const look = { title: str(r.title, 60), pieces: list(r.pieces), why: str(r.why, 240), tip: str(r.tip, 200) }
+    const colors = Array.isArray(r.colors) ? r.colors.map((x: unknown) => str(x, 7).toUpperCase()).filter((x: string) => /^#[0-9A-F]{6}$/.test(x)).slice(0, 5) : []
+    const look = { title: str(r.title, 60), pieces: list(r.pieces), colors, why: str(r.why, 240), tip: str(r.tip, 200) }
     if (!look.title || look.pieces.length < 2) {
       return NextResponse.json({ error: 'Could not read AI response' }, { status: 500, headers: HEADERS })
     }

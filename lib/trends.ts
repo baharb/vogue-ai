@@ -8,7 +8,7 @@ import { extractJSON } from './json'
 // day per language and cached (Upstash Redis when configured, else in memory),
 // so the search cost stays tiny however many people open Explore.
 
-export type Trend = { title: string; summary: string; category: string; how_to_wear: string }
+export type Trend = { title: string; summary: string; category: string; how_to_wear: string; image?: string; image_query?: string }
 export type TrendData = {
   trends: Trend[]
   brands: { women: string[]; men: string[]; accessories: string[] }
@@ -73,7 +73,7 @@ ${langInstruction ? `Language for title, summary and how_to_wear: ${langInstruct
 Return ONLY a raw JSON object. No markdown. All strings on one line.
 {
   "trends": [
-    {"title": "2-5 word trend name", "summary": "one sentence: what it is and why it is hot now", "category": "one of: ${CATEGORIES.join(', ')}", "how_to_wear": "one practical sentence"}
+    {"title": "2-5 word trend name", "summary": "one sentence: what it is and why it is hot now", "category": "one of: ${CATEGORIES.join(', ')}", "how_to_wear": "one practical sentence", "image_query": "English image search for a street-style photo of this trend, 3-6 words"}
   ],
   "brands": {
     "women": ["8 brand names"],
@@ -108,16 +108,36 @@ Return ONLY a raw JSON object. No markdown. All strings on one line.
       summary: str(t?.summary, 220),
       category: CATEGORIES.includes(str(t?.category, 20).toLowerCase()) ? str(t?.category, 20).toLowerCase() : 'unisex',
       how_to_wear: str(t?.how_to_wear, 220),
+      image_query: str(t?.image_query, 80),
     }))
     .filter((t: Trend) => t.title && t.summary)
     .slice(0, 8)
   if (trends.length < 3) return null
+  await addImages(trends)
   const b = r.brands || {}
   return {
     trends,
     brands: { women: names(b.women, 10), men: names(b.men, 10), accessories: names(b.accessories, 8) },
     updated: new Date().toISOString(),
   }
+}
+
+// One street-style photo per trend (Google Images via SerpApi). Runs only when
+// the daily list is generated, so it is a handful of searches per day.
+async function addImages(trends: Trend[]) {
+  const key = process.env.SERPAPI_KEY
+  if (!key) return
+  await Promise.all(trends.map(async t => {
+    try {
+      const q = (t.image_query || t.title) + ' street style outfit'
+      const params = new URLSearchParams({ engine: 'google_images', q, hl: 'en', gl: 'us', safe: 'active', api_key: key })
+      const res = await fetch(`https://serpapi.com/search.json?${params}`, { cache: 'no-store' })
+      if (!res.ok) return
+      const data = await res.json()
+      const hit = (data.images_results || []).find((r: any) => typeof r.thumbnail === 'string' && r.thumbnail.startsWith('https://'))
+      if (hit) t.image = hit.thumbnail
+    } catch {}
+  }))
 }
 
 // Today's trends in a language (lang = 2-letter app language code).
