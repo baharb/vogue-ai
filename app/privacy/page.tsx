@@ -15,7 +15,7 @@ export default function Privacy() {
   return (
     <main style={wrap}>
       <h1>Trenxia Privacy Policy</h1>
-      <p><em>Last updated: October 23, 2026</em></p>
+      <p><em>Last updated: December 11, 2026</em></p>
 
       <p>
         Trenxia is an AI stylist app made by Bahareh Bahreman. This policy explains what
@@ -37,6 +37,40 @@ export default function Privacy() {
         with the details needed to answer them such as your selected occasion, style
         preferences and the previous result, are sent the same way to Google Gemini to
         produce a reply. We do not store them on our servers.
+      </p>
+
+      <h2>Find &amp; shop</h2>
+      <p>
+        When you use Find &amp; shop, the photo of the item is sent to Google Gemini (as
+        above) to describe it. A short text search made from that description, such as
+        &ldquo;green satin midi dress&rdquo;, is then sent to SerpApi to find similar
+        products. Your photo is not sent to SerpApi. Some store links may be affiliate
+        links (for example through Skimlinks or Amazon Associates): if you buy through
+        them, Trenxia may earn a small commission at no extra cost to you. When you open a
+        store link, that store&rsquo;s own privacy policy applies.
+      </p>
+
+      <h2>Location and weather</h2>
+      <p>
+        If you allow it, the app uses your approximate location (rounded to about 1 km)
+        only to get today&rsquo;s weather from Open-Meteo, so your daily outfit idea fits
+        the weather. Your location is not sent to our server or to Google Gemini; only the
+        temperature and weather type are used in the outfit request. You can turn location
+        off at any time in your phone&rsquo;s settings.
+      </p>
+
+      <h2>Daily reminder</h2>
+      <p>
+        If you turn on the morning reminder, the app schedules it on your phone. No
+        notification data is sent to our server.
+      </p>
+
+      <h2>Purchases</h2>
+      <p>
+        If Trenxia offers paid features, purchases are handled by the App Store or Google
+        Play, and we use RevenueCat to check what you have bought. RevenueCat receives an
+        anonymous app user ID and your purchase history, but not your photos or
+        questions. We never see your payment card details.
       </p>
 
       <h2>Device ID and usage limits</h2>
